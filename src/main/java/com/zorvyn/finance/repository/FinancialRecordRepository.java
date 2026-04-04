@@ -33,14 +33,14 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
     List<FinancialRecord> findRecentActivity(Pageable pageable);
 
     @Query("""
-            SELECT YEAR(r.date), MONTH(r.date),
+            SELECT EXTRACT(YEAR FROM r.date), EXTRACT(MONTH FROM r.date),
                    COALESCE(SUM(CASE WHEN r.type = 'INCOME' THEN r.amount ELSE 0 END), 0),
                    COALESCE(SUM(CASE WHEN r.type = 'EXPENSE' THEN r.amount ELSE 0 END), 0)
             FROM FinancialRecord r
             WHERE r.deleted = false
               AND r.date >= :fromDate
-            GROUP BY YEAR(r.date), MONTH(r.date)
-            ORDER BY YEAR(r.date), MONTH(r.date)
+            GROUP BY EXTRACT(YEAR FROM r.date), EXTRACT(MONTH FROM r.date)
+            ORDER BY EXTRACT(YEAR FROM r.date), EXTRACT(MONTH FROM r.date)
             """)
     List<Object[]> findMonthlyTrend(@Param("fromDate") LocalDate fromDate);
 
